@@ -1,7 +1,7 @@
-// OANDA-only watchlist and environment selector.
+// BiQuote watchlist.
 import { registerSidePanel, type WidgetContext } from '@luxalgo/vela/plugin';
 import { h } from '../app/ui';
-import { oandaMode, setOandaMode, OANDA_SYMBOLS } from '../market/oanda-mode';
+import { BIQUOTE_SYMBOLS } from '../market/feed';
 import { demand, quoteChanged, quotes, sourceChanged, sourceStates } from '../market/feed';
 import * as store from './store';
 
@@ -10,8 +10,8 @@ export function formatPrice(value:number):string {
  return value.toLocaleString('es',{minimumFractionDigits:digits,maximumFractionDigits:digits});
 }
 export function symbolParts(symbol:string):{name:string;venue:string} {
- const item=OANDA_SYMBOLS.find(x=>x.symbol===symbol);
- return {name:symbol.replace('OANDA:',''),venue:item?.description??'OANDA'};
+ const item=BIQUOTE_SYMBOLS.find(x=>x.symbol===symbol);
+ return {name:symbol.replace('BIQUOTE:',''),venue:item?.description??'BiQuote'};
 }
 export function registerWatchlistPanel():void {
  const sync=()=>demand('watchlist',store.allSymbols());
@@ -43,9 +43,9 @@ export function registerWatchlistPanel():void {
      row.onclick=()=>ctx.setSymbol(item.symbol);
      rows.append(row);
     }
-    const state=sourceStates().oanda;
+    const state=sourceStates().biquote;
     const labels={live:'En vivo',connecting:'Conectando',error:'Reconectando',idle:'Inactivo'};
-    foot.replaceChildren(h('div.oc-sources',{},h(`span.oc-src.${state}`,{},h('span.oc-dot'),h('span',{text:`OANDA · ${labels[state]}`})));
+    foot.replaceChildren(h('div.oc-sources',{},h(`span.oc-src.${state}`,{},h('span.oc-dot'),h('span',{text:`BiQuote · ${labels[state]}`})));
    };
    const offQuote=quoteChanged.on(()=>paint()), offState=sourceChanged.on(()=>paint());
    paint();
