@@ -1,75 +1,47 @@
 import type { BarRange, DataProvider, OHLCV, ProviderInfo, SymbolDescriptor, SymbolInfo } from '@luxalgo/vela';
-import { demand, quoteChanged } from './feed';
-import { instrumentOf, oandaMode, OANDA_SYMBOLS } from './oanda-mode';
+import { demand, quoteChanged, BIQUOTE_SYMBOLS } from './feed';
 
-const GRANULARITY: Record<string, string> = {
-  '1':'M1','5':'M5','15':'M15','30':'M30',
-  '60':'H1','120':'H2','240':'H4','360':'H6','480':'H8','720':'H12',
-  D:'D', W:'W', M:'M',
-};
-const PRICE_DIGITS: Record<string, number> = { XAU_USD: 2, XAG_USD: 3, XAU_EUR: 2 };
-const TIMEFRAME_MS: Record<string, number> = {
-  '1':60_000,'5':300_000,'15':900_000,'30':1_800_000,
-  '60':3_600_000,'120':7_200_000,'240':14_400_000,'360':21_600_000,
-  '480':28_800_000,'720':43_200_000,D:86_400_000,W:604_800_000,M:2_678_400_000,
-};
-type Candle = { time: string; volume: number; complete: boolean; mid?: { o:string; h:string; l:string; c:string } };
-type CandleResponse = { candles?: Candle[]; errorMessage?: string; error?: string };
-
-export class OandaProvider implements DataProvider {
-  info(): ProviderInfo {
-    return { name:'oanda', displayName:'OANDA', capabilities:{ enumerate:true, stream:true, symbolInfo:true } };
+const INTERVAL:Record<string,string>={'1':'1m','5':'5m','15':'15m','30':'30m','60':'1h','240':'4h','D':'1d'};
+const MS:Record<string,number>={'5S':5000,'15S':15000,'1':60000,'5':300000,'15':900000,'30':1800000,'60':3600000,'240':14400000,D:86400000};
+type ApiBar={openTime?:string;time?:string;open:number|string;high:number|string;low:number|string;close:number|string;tickVolume?:number;volume?:number};
+export class BiQuoteProvider implements DataProvider {
+ info():ProviderInfo{return{name:'biquote',displayName:'BiQuote',capabilities:{enumerate:true,stream:true,symbolInfo:true}};}
+ async listSymbols():Promise<SymbolDescriptor[]>{return BIQUOTE_SYMBOLS.map(s=>({ticker:s.ticker,description:s.description,type:'forex'}));}
+ async getSymbolInfo(ticker:string):Promise<SymbolInfo|undefined>{
+  const symbol=ticker.includes(':')?ticker.toUpperCase():`BIQUOTE:${ticker.toUpperCase()}`;
+  const item=BIQUOTE_SYMBOLS.find(s=>s.symbol===symbol);if(!item)return undefined;
+  return{ticker:item.ticker,description:item.description,type:'forex',timezone:'Etc/UTC',session:'24x5',ohlc:true,volume:true,mintick:item.ticker==='XAGUSD'?0.001:0.01,currency_code:item.ticker==='XAUEUR'?'EUR':'USD',timeframes:{finest:item.ticker==='XAUUSD'?'5S':'1',default:'60'}};
+ }
+ async getBars(ticker:string,timeframe:string,range:BarRange):Promise<OHLCV[]>{
+  const symbol=ticker.includes(':')?ticker.toUpperCase():`BIQUOTE:${ticker.toUpperCase()}`;
+  const item=BIQUOTE_SYMBOLS.find(s=>s.symbol===symbol);if(!item)throw new Error(`Símbolo BiQuote no disponible: ${ticker}`);
+  if(timeframe==='5S'||timeframe==='15S'){
+   if(item.ticker!=='XAUUSD')throw new Error('Las temporalidades 5s y 15s están disponibles solo para XAUUSD.');
+   return [];
   }
-  async listSymbols(): Promise<SymbolDescriptor[]> {
-    return OANDA_SYMBOLS.map((s) => ({ ticker:s.symbol.split(':')[1], description:s.description, type:'forex' }));
-  }
-  async getSymbolInfo(ticker: string): Promise<SymbolInfo | undefined> {
-    const symbol = ticker.includes(':') ? ticker.toUpperCase() : `OANDA:${ticker.toUpperCase()}`;
-    const instrument = instrumentOf(symbol);
-    if (!instrument) return undefined;
-    return {
-      ticker:symbol.split(':')[1], description:OANDA_SYMBOLS.find((s)=>s.instrument===instrument)!.description,
-      type:'forex', timezone:'Etc/UTC', session:'24x5', ohlc:true, volume:true,
-      mintick:10 ** -PRICE_DIGITS[instrument]!, currency_code:instrument.endsWith('EUR')?'EUR':'USD',
-      timeframes:{ finest:'1', default:'60' },
-    };
-  }
-  async getBars(ticker: string, timeframe: string, range: BarRange): Promise<OHLCV[]> {
-    const symbol = ticker.includes(':') ? ticker.toUpperCase() : `OANDA:${ticker.toUpperCase()}`;
-    const instrument = instrumentOf(symbol);
-    const granularity = GRANULARITY[timeframe];
-    if (!instrument) throw new Error(`Instrumento OANDA no permitido: ${ticker}`);
-    if (!granularity) throw new Error(`Temporalidad ${timeframe} no disponible en OANDA.`);
-    const params = new URLSearchParams({ instrument, granularity, price:'M', mode:oandaMode() });
-    if (range.from && range.to) {
-      params.set('from', new Date(range.from).toISOString());
-      params.set('to', new Date(range.to).toISOString());
-    } else {
-      params.set('count', String(Math.min(Math.max(range.limit ?? 500, 1), 5000)));
-      if (range.to) params.set('to', new Date(range.to).toISOString());
-    }
-    const response = await fetch(`/api/oanda/candles?${params}`);
-    const body = await response.json() as CandleResponse;
-    if (!response.ok) throw new Error(body.errorMessage ?? body.error ?? `OANDA HTTP ${response.status}`);
-    return (body.candles ?? []).filter((c)=>!!c.mid).map((c)=>({
-      time:Date.parse(c.time), open:Number(c.mid!.o), high:Number(c.mid!.h),
-      low:Number(c.mid!.l), close:Number(c.mid!.c), volume:c.volume,
-    })).filter((b)=>Number.isFinite(b.time) && Number.isFinite(b.close));
-  }
-  subscribe(ticker: string, timeframe: string, onBar: (bar: OHLCV)=>void): ()=>void {
-    const symbol = ticker.includes(':') ? ticker.toUpperCase() : `OANDA:${ticker.toUpperCase()}`;
-    const instrument = instrumentOf(symbol);
-    const step = TIMEFRAME_MS[timeframe] ?? 60_000;
-    if (!instrument) return ()=>undefined;
-    demand('oanda-chart', [symbol]);
-    let current: OHLCV | null = null;
-    const off = quoteChanged.on((quote)=>{
-      if (quote.symbol !== symbol) return;
-      const time = Math.floor(quote.time/step)*step;
-      if (!current || current.time !== time) current = { time, open:quote.price, high:quote.price, low:quote.price, close:quote.price, volume:0 };
-      else { current.high=Math.max(current.high,quote.price); current.low=Math.min(current.low,quote.price); current.close=quote.price; }
-      onBar({ ...current });
-    });
-    return ()=>{ off(); demand('oanda-chart', []); };
-  }
+  const interval=INTERVAL[timeframe];if(!interval)throw new Error(`Temporalidad ${timeframe} no disponible en BiQuote.`);
+  const limit=Math.min(Math.max(range.limit??500,1),1000);
+  const res=await fetch(`https://biquote.io/api/${item.ticker}/ohlc?interval=${interval}&limit=${limit}`,{cache:'no-store'});
+  const body=await res.json() as {bars?:ApiBar[];message?:string};
+  if(!res.ok)throw new Error(body.message??`BiQuote HTTP ${res.status}`);
+  return(body.bars??[]).map(b=>({time:Date.parse(b.openTime??b.time??''),open:Number(b.open),high:Number(b.high),low:Number(b.low),close:Number(b.close),volume:Number(b.tickVolume??b.volume??0)}))
+   .filter(b=>Number.isFinite(b.time)&&Number.isFinite(b.close))
+   .filter(b=>(!range.from||b.time>=range.from)&&(!range.to||b.time<=range.to)).sort((a,b)=>a.time-b.time);
+ }
+ subscribe(ticker:string,timeframe:string,onBar:(bar:OHLCV)=>void):()=>void{
+  const symbol=ticker.includes(':')?ticker.toUpperCase():`BIQUOTE:${ticker.toUpperCase()}`;
+  const item=BIQUOTE_SYMBOLS.find(s=>s.symbol===symbol);if(!item)return()=>undefined;
+  if((timeframe==='5S'||timeframe==='15S')&&item.ticker!=='XAUUSD')return()=>undefined;
+  const step=MS[timeframe]??60000;
+  const consumer=`chart:${symbol}:${timeframe}`;demand(consumer,[symbol]);
+  let current:OHLCV|null=null;
+  const off=quoteChanged.on(q=>{
+   if(q.symbol!==symbol)return;
+   const time=Math.floor(q.time/step)*step;
+   if(!current||current.time!==time)current={time,open:q.price,high:q.price,low:q.price,close:q.price,volume:0};
+   else{current.high=Math.max(current.high,q.price);current.low=Math.min(current.low,q.price);current.close=q.price;}
+   onBar({...current});
+  });
+  return()=>{off();demand(consumer,[]);};
+ }
 }
