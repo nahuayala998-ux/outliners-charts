@@ -1,8 +1,7 @@
 # Outliners Charts
 
 Plataforma de gráficos personal y gratuita, hecha para uso propio y para un video de YouTube.
-Corre 100 % en tu computadora (sin cuentas, sin servidores propios, sin claves de API) y usa datos
-públicos de mercado en tiempo real y datos macro oficiales.
+Corre localmente en tu computadora y utiliza BiQuote para XAUUSD, XAGUSD y XAUEUR, sin cuenta ni clave API.
 
 Está construida sobre proyectos de código abierto: **[Vela](https://velacharts.dev)** (motor de
 gráficos de LuxAlgo), **[PineTS](https://github.com/LuxAlgo/PineTS)** (ejecución de Pine Script en
@@ -32,25 +31,20 @@ npm run dev
 > **http://localhost:5173** (no por `127.0.0.1:5173`, que el navegador trata como otro sitio)
 > y usa **Copia de seguridad** (icono de la barra superior) para llevar tu configuración a otro equipo.
 
+## Datos de mercado (sin registro)
+
+No necesitás abrir una cuenta ni configurar credenciales. La app usa la API pública de BiQuote para consultar XAUUSD, XAGUSD y XAUEUR. El proveedor entrega precios CFD/OTC basados en un feed de MetaTrader 5; no son cotizaciones centralizadas de una bolsa y pueden diferir de tu broker.
+
+XAUUSD agrega las cotizaciones recibidas para construir velas de 5s y 15s. La prueba actual consulta precios aproximadamente una vez por segundo, así que esas velas se forman con muestras periódicas y no con cada tick del mercado. No hay historial previo de 5s/15s: empieza a acumularse al abrir el gráfico. Para 1m, 5m, 15m, 30m, 1h, 4h y 1D se solicita el OHLC histórico disponible en BiQuote.
+
 ## Qué incluye
 
 - **Gráfico**: velas, Heikin Ashi, barras, línea, área, línea base y más; escala lineal, logarítmica
   y porcentual; zoom, desplazamiento por el historial, cruz, autoescala, OHLC, volumen, cuenta
   regresiva de la vela, comparar símbolos, captura de pantalla, pantalla completa y multi-gráfico
   con sincronización.
-- **Temporalidades**: 1m, 3m, 5m, 15m, 30m, 1h, 2h, 4h, 6h, 8h, 12h, 1D, 3D, 1S, 1M (la de 3 días
-  se arma con velas diarias y coincide con las velas de 3 días de Binance).
-- **Datos en vivo sin claves**: Binance (spot y perpetuos), Coinbase y Hyperliquid (incluye los
-  mercados HIP-3 de oro, plata, petróleo, índices, EUR/USD y acciones). Indicador de conexión
-  (En vivo / Retrasado / Sin conexión) y reconexión automática. Al llegar a la vela más antigua se
-  carga más historial solo (hasta 20 000 velas), y el botón de rango «Todo» muestra todo el
-  historial disponible.
-- **Datos macro oficiales sin claves**: el M2 de 21 economías (`ECONOMICS:USM2`, `ECONOMICS:CNM2`…)
-  y tipos de cambio diarios (`FX:EURUSD`, `FX_IDC:CADUSD`…), con operaciones como
-  `ECONOMICS:EUM2*FX:EURUSD`. Los scripts de **M2 global** de TradingView (por ejemplo, el de
-  MigueFinance) corren sin cambios. Los datos vienen de bancos centrales, el FMI y la OCDE, los
-  descarga el servidor local y quedan guardados; detalle y aproximaciones en
-  [docs/DATOS-MACRO.md](docs/DATOS-MACRO.md).
+- **Temporalidades OANDA**: 1m, 5m, 15m, 30m, 1h, 2h, 4h, 6h, 8h, 12h, 1D, 1W y 1M.
+- **Datos de mercado BiQuote**: cotizaciones Bid/Ask con cálculo Mid en streaming, histórico oficial de velas y reconexión automática. Solo XAU/USD, XAG/USD y XAU/EUR.
 - **Herramientas de dibujo** de Vela: líneas, Fibonacci, patrones, mediciones, formas, texto,
   íconos, posiciones largas/cortas; imán, bloqueo, duplicar, deshacer/rehacer, ocultar, borrar todo.
 - **Indicadores**: los 108 nativos de Vela con buscador por nombre, siglas (RSI, MACD, VWAP…) y
@@ -109,6 +103,5 @@ y luego `set PW_CHANNEL=chromium` antes de `npm run test:e2e`.
 ## Aviso
 
 Herramienta personal y educativa. Las señales de los indicadores de ejemplo son ejemplos de
-programación, no recomendaciones de inversión. Los precios HIP-3 de Hyperliquid son precios de esos
-mercados perpetuos, no cotizaciones oficiales del activo subyacente. Pine Script® es una marca de
+programación, no recomendaciones de inversión. Pine Script® es una marca de
 TradingView, Inc.; este proyecto no está afiliado a TradingView.
