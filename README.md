@@ -1,8 +1,7 @@
 # Outliners Charts
 
 Plataforma de gráficos personal y gratuita, hecha para uso propio y para un video de YouTube.
-Corre 100 % en tu computadora (sin cuentas, sin servidores propios, sin claves de API) y usa datos
-públicos de mercado en tiempo real y datos macro oficiales.
+Corre localmente en tu computadora y utiliza exclusivamente la API autenticada de OANDA para XAU/USD, XAG/USD y XAU/EUR.
 
 Está construida sobre proyectos de código abierto: **[Vela](https://velacharts.dev)** (motor de
 gráficos de LuxAlgo), **[PineTS](https://github.com/LuxAlgo/PineTS)** (ejecución de Pine Script en
@@ -32,25 +31,15 @@ npm run dev
 > **http://localhost:5173** (no por `127.0.0.1:5173`, que el navegador trata como otro sitio)
 > y usa **Copia de seguridad** (icono de la barra superior) para llevar tu configuración a otro equipo.
 
-## Qué incluye
+## Configurar OANDA (obligatorio)\n\nLa aplicación ofrece dos entornos: Practice (demo) y Live (real). Los tokens se guardan únicamente en el backend local y nunca se envían al navegador.\n\n1. Copia `.env.example` a `.env` en la raíz del proyecto.\n2. En el panel **Lista de seguimiento**, selecciona **OANDA Practice · Demo** o **OANDA Live · Real**.\n3. Completa las credenciales correspondientes en `.env`:\n\n\`\`\`dotenv\nOANDA_PRACTICE_TOKEN=tu_token_demo\nOANDA_PRACTICE_ACCOUNT_ID=tu_cuenta_demo\nOANDA_LIVE_TOKEN=tu_token_real\nOANDA_LIVE_ACCOUNT_ID=tu_cuenta_real\n\`\`\`\n\n4. Reinicia `npm run dev`. No compartas ni publiques el archivo `.env`. Ya está excluido por `.gitignore`.\n\nInstrumentos habilitados: `OANDA:XAUUSD` (`XAU_USD`), `OANDA:XAGUSD` (`XAG_USD`) y `OANDA:XAUEUR` (`XAU_EUR`). El histórico usa velas Mid de OANDA; el flujo de precios en vivo usa Bid/Ask y calcula el punto medio. El volumen mostrado corresponde al volumen de unidades de la vela que informa OANDA, no a volumen centralizado de todo el mercado.\n\nOANDA no ofrece todas las granularidades de Vela. Esta versión limita los intervalos a los admitidos por el proveedor: 1m, 5m, 15m, 30m, 1h, 2h, 4h, 6h, 8h, 12h, 1D, 1W y 1M.\n\n## Qué incluye
 
 - **Gráfico**: velas, Heikin Ashi, barras, línea, área, línea base y más; escala lineal, logarítmica
   y porcentual; zoom, desplazamiento por el historial, cruz, autoescala, OHLC, volumen, cuenta
   regresiva de la vela, comparar símbolos, captura de pantalla, pantalla completa y multi-gráfico
   con sincronización.
-- **Temporalidades**: 1m, 3m, 5m, 15m, 30m, 1h, 2h, 4h, 6h, 8h, 12h, 1D, 3D, 1S, 1M (la de 3 días
-  se arma con velas diarias y coincide con las velas de 3 días de Binance).
-- **Datos en vivo sin claves**: Binance (spot y perpetuos), Coinbase y Hyperliquid (incluye los
-  mercados HIP-3 de oro, plata, petróleo, índices, EUR/USD y acciones). Indicador de conexión
-  (En vivo / Retrasado / Sin conexión) y reconexión automática. Al llegar a la vela más antigua se
-  carga más historial solo (hasta 20 000 velas), y el botón de rango «Todo» muestra todo el
-  historial disponible.
-- **Datos macro oficiales sin claves**: el M2 de 21 economías (`ECONOMICS:USM2`, `ECONOMICS:CNM2`…)
-  y tipos de cambio diarios (`FX:EURUSD`, `FX_IDC:CADUSD`…), con operaciones como
-  `ECONOMICS:EUM2*FX:EURUSD`. Los scripts de **M2 global** de TradingView (por ejemplo, el de
-  MigueFinance) corren sin cambios. Los datos vienen de bancos centrales, el FMI y la OCDE, los
-  descarga el servidor local y quedan guardados; detalle y aproximaciones en
-  [docs/DATOS-MACRO.md](docs/DATOS-MACRO.md).
+- **Temporalidades OANDA**: 1m, 5m, 15m, 30m, 1h, 2h, 4h, 6h, 8h, 12h, 1D, 1W y 1M.
+- **Datos de mercado OANDA**: cotizaciones Bid/Ask con cálculo Mid en streaming, histórico oficial de velas y reconexión automática. Solo XAU/USD, XAG/USD y XAU/EUR.
+- 
 - **Herramientas de dibujo** de Vela: líneas, Fibonacci, patrones, mediciones, formas, texto,
   íconos, posiciones largas/cortas; imán, bloqueo, duplicar, deshacer/rehacer, ocultar, borrar todo.
 - **Indicadores**: los 108 nativos de Vela con buscador por nombre, siglas (RSI, MACD, VWAP…) y
