@@ -1,6 +1,6 @@
 import { bootNotice } from './app/boot';
 import { VelaWorkspace } from '@luxalgo/vela/workspace';
-import { OandaProvider } from './market/oanda';
+import { BiQuoteProvider } from './market/oanda';
 import { APP_FORMATTERS } from './app/number-format';
 import { registerHistoryAutoload } from './market/history';
 import { registerLocale } from '@luxalgo/vela/plugin';
@@ -50,7 +50,7 @@ document.documentElement.dataset.ocTheme = mode;
 
 const ws = new VelaWorkspace('#app', {
     layout: '1',
-    symbol: 'OANDA:XAUUSD',
+    symbol: 'BIQUOTE:XAUUSD',
     timeframe: '240',
     bars: 3000,
     live: true,
@@ -59,7 +59,7 @@ const ws = new VelaWorkspace('#app', {
     // Huge values (e.g. a global M2 sum) read compact on the fixed-width price axis.
     formatters: APP_FORMATTERS,
     autofocus: true,
-    providers: { oanda: () => new OandaProvider() },
+    providers: { biquote: () => new BiQuoteProvider() },
 
     // Both modes use the official, unmodified PineWorkerEngine; its worker is started inside
     // a sandboxed iframe (src/pine/sandbox.ts). One unit per language, so stopping a stuck
@@ -69,7 +69,7 @@ const ws = new VelaWorkspace('#app', {
         'pinets-js': () => new PineWorkerEngine({ props: 'strategy', createWorker: () => createSandboxedWorker('pinets-js') }),
     },
     defaultLanguage: 'pine',
-    timeframes: ['1', '5', '15', '30', '60', '120', '240', '360', '480', '720', 'D', 'W', 'M'],
+    timeframes: ['5S', '15S', '1', '5', '15', '30', '60', '240', 'D'],
     topbar: {
         left: ['oc.brand', 'symbol', 'compare', 'timeframes', 'style', 'indicators', 'oc.editor', 'oc.replay', 'layout', 'undo-redo'],
         right: ['oc.status', 'actions', 'alerts', 'oc.theme', 'oc.backup', 'screenshot', 'fullscreen'],
