@@ -31,7 +31,28 @@ npm run dev
 > **http://localhost:5173** (no por `127.0.0.1:5173`, que el navegador trata como otro sitio)
 > y usa **Copia de seguridad** (icono de la barra superior) para llevar tu configuración a otro equipo.
 
-## Configurar OANDA (obligatorio)\n\nLa aplicación ofrece dos entornos: Practice (demo) y Live (real). Los tokens se guardan únicamente en el backend local y nunca se envían al navegador.\n\n1. Copia `.env.example` a `.env` en la raíz del proyecto.\n2. En el panel **Lista de seguimiento**, selecciona **OANDA Practice · Demo** o **OANDA Live · Real**.\n3. Completa las credenciales correspondientes en `.env`:\n\n\`\`\`dotenv\nOANDA_PRACTICE_TOKEN=tu_token_demo\nOANDA_PRACTICE_ACCOUNT_ID=tu_cuenta_demo\nOANDA_LIVE_TOKEN=tu_token_real\nOANDA_LIVE_ACCOUNT_ID=tu_cuenta_real\n\`\`\`\n\n4. Reinicia `npm run dev`. No compartas ni publiques el archivo `.env`. Ya está excluido por `.gitignore`.\n\nInstrumentos habilitados: `OANDA:XAUUSD` (`XAU_USD`), `OANDA:XAGUSD` (`XAG_USD`) y `OANDA:XAUEUR` (`XAU_EUR`). El histórico usa velas Mid de OANDA; el flujo de precios en vivo usa Bid/Ask y calcula el punto medio. El volumen mostrado corresponde al volumen de unidades de la vela que informa OANDA, no a volumen centralizado de todo el mercado.\n\nOANDA no ofrece todas las granularidades de Vela. Esta versión limita los intervalos a los admitidos por el proveedor: 1m, 5m, 15m, 30m, 1h, 2h, 4h, 6h, 8h, 12h, 1D, 1W y 1M.\n\n## Qué incluye
+## Configurar OANDA (obligatorio)
+
+La aplicación ofrece dos entornos: Practice (demo) y Live (real). Los tokens se guardan únicamente en el backend local y nunca se envían al navegador.
+
+1. Copia `.env.example` a `.env` en la raíz del proyecto.
+2. En el panel **Lista de seguimiento**, selecciona **OANDA Practice · Demo** o **OANDA Live · Real**.
+3. Completa las credenciales correspondientes en `.env`:
+
+\`\`\`dotenv
+OANDA_PRACTICE_TOKEN=tu_token_demo
+OANDA_PRACTICE_ACCOUNT_ID=tu_cuenta_demo
+OANDA_LIVE_TOKEN=tu_token_real
+OANDA_LIVE_ACCOUNT_ID=tu_cuenta_real
+\`\`\`
+
+4. Reinicia `npm run dev`. No compartas ni publiques el archivo `.env`. Ya está excluido por `.gitignore`.
+
+Instrumentos habilitados: `OANDA:XAUUSD` (`XAU_USD`), `OANDA:XAGUSD` (`XAG_USD`) y `OANDA:XAUEUR` (`XAU_EUR`). El histórico usa velas Mid de OANDA; el flujo de precios en vivo usa Bid/Ask y calcula el punto medio. El volumen mostrado corresponde al volumen de unidades de la vela que informa OANDA, no a volumen centralizado de todo el mercado.
+
+OANDA no ofrece todas las granularidades de Vela. Esta versión limita los intervalos a los admitidos por el proveedor: 1m, 5m, 15m, 30m, 1h, 2h, 4h, 6h, 8h, 12h, 1D, 1W y 1M.
+
+## Qué incluye
 
 - **Gráfico**: velas, Heikin Ashi, barras, línea, área, línea base y más; escala lineal, logarítmica
   y porcentual; zoom, desplazamiento por el historial, cruz, autoescala, OHLC, volumen, cuenta
@@ -39,7 +60,6 @@ npm run dev
   con sincronización.
 - **Temporalidades OANDA**: 1m, 5m, 15m, 30m, 1h, 2h, 4h, 6h, 8h, 12h, 1D, 1W y 1M.
 - **Datos de mercado OANDA**: cotizaciones Bid/Ask con cálculo Mid en streaming, histórico oficial de velas y reconexión automática. Solo XAU/USD, XAG/USD y XAU/EUR.
-- 
 - **Herramientas de dibujo** de Vela: líneas, Fibonacci, patrones, mediciones, formas, texto,
   íconos, posiciones largas/cortas; imán, bloqueo, duplicar, deshacer/rehacer, ocultar, borrar todo.
 - **Indicadores**: los 108 nativos de Vela con buscador por nombre, siglas (RSI, MACD, VWAP…) y
@@ -98,6 +118,5 @@ y luego `set PW_CHANNEL=chromium` antes de `npm run test:e2e`.
 ## Aviso
 
 Herramienta personal y educativa. Las señales de los indicadores de ejemplo son ejemplos de
-programación, no recomendaciones de inversión. Los precios HIP-3 de Hyperliquid son precios de esos
-mercados perpetuos, no cotizaciones oficiales del activo subyacente. Pine Script® es una marca de
+programación, no recomendaciones de inversión. Pine Script® es una marca de
 TradingView, Inc.; este proyecto no está afiliado a TradingView.
