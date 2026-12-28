@@ -2,7 +2,7 @@ import { defineConfig, type Plugin } from 'vite';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
-import { macroData } from './server/macro.ts';
+import { oandaData } from './server/oanda.ts';
 
 // Versions are read from the INSTALLED packages, so the UI (and the "Adaptar con IA"
 // prompt) always reports what really runs, never a hard-coded guess.
@@ -52,7 +52,7 @@ function velaPinetsWorker(): Plugin {
 
 export default defineConfig({
     // macroData: M2 and exchange rates for ECONOMICS:/FX:/FX_IDC: symbols (server/macro.ts).
-    plugins: [velaPinetsWorker(), macroData()],
+    plugins: [velaPinetsWorker(), oandaData()],
     define: {
         __APP_VERSION__: JSON.stringify(readVersion('./package.json')),
         __PINETS_VERSION__: JSON.stringify(versionOf('pinets')),
