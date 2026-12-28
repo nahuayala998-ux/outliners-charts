@@ -4,6 +4,7 @@
 import type { Vela } from '@luxalgo/vela';
 import { registerWidgetAction, registerWidgetAttachment, type WidgetContext } from '@luxalgo/vela/plugin';
 import { normalizeSymbol, publishFromChart } from '../market/feed';
+import { isMacroProvider } from '../market/macro';
 
 const PROVIDER: Record<string,string> = { biquote: 'BiQuote' };
 const STALE_MS = 90_000;
@@ -104,7 +105,7 @@ export function registerStatus(): void {
                     text = 'En vivo';
                 }
                 const ago = lastBar ? `${Math.round((Date.now() - lastBar) / 1000)} s` : '—';
-                render(el, level, `${provider} · ${text}`, `Proveedor: ${provider}\nSímbolo: ${m.symbol ?? '—'}\nÚltima actualización: hace ${ago}\nDatos de OANDA · entorno ${oandaMode()} · API autenticada.`);
+                render(el, level, `${provider} · ${text}`, `Proveedor: ${provider}\nSímbolo: ${m.symbol ?? '—'}\nÚltima actualización: hace ${ago}\nDatos de mercado de BiQuote · feed CFD/OTC.`);
             };
             const timer = window.setInterval(tick, 1000);
             window.addEventListener('online', tick);
