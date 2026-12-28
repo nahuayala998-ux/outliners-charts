@@ -39,16 +39,16 @@ La aplicación ofrece dos entornos: Practice (demo) y Live (real). Los tokens se
 2. En el panel **Lista de seguimiento**, selecciona **OANDA Practice · Demo** o **OANDA Live · Real**.
 3. Completa las credenciales correspondientes en `.env`:
 
-\`\`\`dotenv
+```dotenv
 OANDA_PRACTICE_TOKEN=tu_token_demo
 OANDA_PRACTICE_ACCOUNT_ID=tu_cuenta_demo
 OANDA_LIVE_TOKEN=tu_token_real
 OANDA_LIVE_ACCOUNT_ID=tu_cuenta_real
-\`\`\`
+```
 
 4. Reinicia `npm run dev`. No compartas ni publiques el archivo `.env`. Ya está excluido por `.gitignore`.
 
-Instrumentos habilitados: `OANDA:XAUUSD` (`XAU_USD`), `OANDA:XAGUSD` (`XAG_USD`) y `OANDA:XAUEUR` (`XAU_EUR`). El histórico usa velas Mid de OANDA; el flujo de precios en vivo usa Bid/Ask y calcula el punto medio. El volumen mostrado corresponde al volumen de unidades de la vela que informa OANDA, no a volumen centralizado de todo el mercado.
+Instrumentos habilitados: `OANDA:XAUUSD` (`XAU_USD`), `OANDA:XAGUSD` (`XAG_USD`) y `OANDA:XAUEUR` (`XAU_EUR`). El histórico usa velas Mid de OANDA; el flujo de precios en vivo usa Bid/Ask y calcula el punto medio. El campo `volume` de OANDA representa la cantidad de cotizaciones recibidas durante la vela, no volumen negociado centralizado.
 
 OANDA no ofrece todas las granularidades de Vela. Esta versión limita los intervalos a los admitidos por el proveedor: 1m, 5m, 15m, 30m, 1h, 2h, 4h, 6h, 8h, 12h, 1D, 1W y 1M.
 
