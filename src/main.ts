@@ -1,11 +1,6 @@
 import { bootNotice } from './app/boot';
 import { VelaWorkspace } from '@luxalgo/vela/workspace';
-import { BinanceProvider } from '@luxalgo/vela/providers/binance';
-import { CoinbaseProvider } from '@luxalgo/vela/providers/coinbase';
-import { HyperliquidProvider } from '@luxalgo/vela/providers/hyperliquid';
-import { withThreeDay } from './market/three-day';
-import { withFuturesStream } from './market/binance-futures';
-import { MacroProvider } from './market/macro';
+import { OandaProvider } from './market/oanda';
 import { APP_FORMATTERS } from './app/number-format';
 import { registerHistoryAutoload } from './market/history';
 import { registerLocale } from '@luxalgo/vela/plugin';
@@ -55,7 +50,7 @@ document.documentElement.dataset.ocTheme = mode;
 
 const ws = new VelaWorkspace('#app', {
     layout: '1',
-    symbol: 'BINANCE:BTCUSDT',
+    symbol: 'OANDA:XAUUSD',
     timeframe: '240',
     bars: 3000,
     live: true,
@@ -64,16 +59,8 @@ const ws = new VelaWorkspace('#app', {
     // Huge values (e.g. a global M2 sum) read compact on the fixed-width price axis.
     formatters: APP_FORMATTERS,
     autofocus: true,
-    providers: {
-        binance: () => withThreeDay(withFuturesStream(new BinanceProvider())),
-        coinbase: () => withThreeDay(new CoinbaseProvider()),
-        hyperliquid: () => withThreeDay(new HyperliquidProvider()),
-        // Official M2 and exchange-rate series, as in TradingView's ECONOMICS:/FX:/FX_IDC:
-        // symbols, downloaded by the local server (server/macro.ts).
-        economics: () => new MacroProvider('economics'),
-        fx: () => new MacroProvider('fx'),
-        fx_idc: () => new MacroProvider('fx_idc'),
-    },
+    providers: { oanda: () => new OandaProvider() },
+
     // Both modes use the official, unmodified PineWorkerEngine; its worker is started inside
     // a sandboxed iframe (src/pine/sandbox.ts). One unit per language, so stopping a stuck
     // JavaScript script never takes the Pine scripts down with it.
