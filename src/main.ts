@@ -69,7 +69,7 @@ const ws = new VelaWorkspace('#app', {
         'pinets-js': () => new PineWorkerEngine({ props: 'strategy', createWorker: () => createSandboxedWorker('pinets-js') }),
     },
     defaultLanguage: 'pine',
-    timeframes: ['1', '3', '5', '15', '30', '60', '120', '240', '360', '480', '720', 'D', '3D', 'W', 'M'],
+    timeframes: ['1', '5', '15', '30', '60', '120', '240', '360', '480', '720', 'D', 'W', 'M'],
     topbar: {
         left: ['oc.brand', 'symbol', 'compare', 'timeframes', 'style', 'indicators', 'oc.editor', 'oc.replay', 'layout', 'undo-redo'],
         right: ['oc.status', 'actions', 'alerts', 'oc.theme', 'oc.backup', 'screenshot', 'fullscreen'],
