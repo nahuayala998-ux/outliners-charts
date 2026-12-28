@@ -1,7 +1,7 @@
 # Outliners Charts
 
 Plataforma de gráficos personal y gratuita, hecha para uso propio y para un video de YouTube.
-Corre localmente en tu computadora y utiliza exclusivamente la API autenticada de OANDA para XAU/USD, XAG/USD y XAU/EUR.
+Corre localmente en tu computadora y utiliza BiQuote para XAUUSD, XAGUSD y XAUEUR, sin cuenta ni clave API.
 
 Está construida sobre proyectos de código abierto: **[Vela](https://velacharts.dev)** (motor de
 gráficos de LuxAlgo), **[PineTS](https://github.com/LuxAlgo/PineTS)** (ejecución de Pine Script en
@@ -31,12 +31,12 @@ npm run dev
 > **http://localhost:5173** (no por `127.0.0.1:5173`, que el navegador trata como otro sitio)
 > y usa **Copia de seguridad** (icono de la barra superior) para llevar tu configuración a otro equipo.
 
-## Configurar OANDA (obligatorio)
+## Datos de mercado (sin registro)
 
 La aplicación ofrece dos entornos: Practice (demo) y Live (real). Los tokens se guardan únicamente en el backend local y nunca se envían al navegador.
 
 1. Copia `.env.example` a `.env` en la raíz del proyecto.
-2. En el panel **Lista de seguimiento**, selecciona **OANDA Practice · Demo** o **OANDA Live · Real**.
+2. En el panel **Lista de seguimiento**, selecciona **BiQuote Practice · Demo** o **OANDA Live · Real**.
 3. Completa las credenciales correspondientes en `.env`:
 
 ```dotenv
@@ -59,7 +59,7 @@ OANDA no ofrece todas las granularidades de Vela. Esta versión limita los inter
   regresiva de la vela, comparar símbolos, captura de pantalla, pantalla completa y multi-gráfico
   con sincronización.
 - **Temporalidades OANDA**: 1m, 5m, 15m, 30m, 1h, 2h, 4h, 6h, 8h, 12h, 1D, 1W y 1M.
-- **Datos de mercado OANDA**: cotizaciones Bid/Ask con cálculo Mid en streaming, histórico oficial de velas y reconexión automática. Solo XAU/USD, XAG/USD y XAU/EUR.
+- **Datos de mercado BiQuote**: cotizaciones Bid/Ask con cálculo Mid en streaming, histórico oficial de velas y reconexión automática. Solo XAU/USD, XAG/USD y XAU/EUR.
 - **Herramientas de dibujo** de Vela: líneas, Fibonacci, patrones, mediciones, formas, texto,
   íconos, posiciones largas/cortas; imán, bloqueo, duplicar, deshacer/rehacer, ocultar, borrar todo.
 - **Indicadores**: los 108 nativos de Vela con buscador por nombre, siglas (RSI, MACD, VWAP…) y
