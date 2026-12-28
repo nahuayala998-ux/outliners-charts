@@ -33,24 +33,9 @@ npm run dev
 
 ## Datos de mercado (sin registro)
 
-La aplicación ofrece dos entornos: Practice (demo) y Live (real). Los tokens se guardan únicamente en el backend local y nunca se envían al navegador.
+No necesitás abrir una cuenta ni configurar credenciales. La app usa la API pública de BiQuote para consultar XAUUSD, XAGUSD y XAUEUR. El proveedor entrega precios CFD/OTC basados en un feed de MetaTrader 5; no son cotizaciones centralizadas de una bolsa y pueden diferir de tu broker.
 
-1. Copia `.env.example` a `.env` en la raíz del proyecto.
-2. En el panel **Lista de seguimiento**, selecciona **BiQuote Practice · Demo** o **OANDA Live · Real**.
-3. Completa las credenciales correspondientes en `.env`:
-
-```dotenv
-OANDA_PRACTICE_TOKEN=tu_token_demo
-OANDA_PRACTICE_ACCOUNT_ID=tu_cuenta_demo
-OANDA_LIVE_TOKEN=tu_token_real
-OANDA_LIVE_ACCOUNT_ID=tu_cuenta_real
-```
-
-4. Reinicia `npm run dev`. No compartas ni publiques el archivo `.env`. Ya está excluido por `.gitignore`.
-
-Instrumentos habilitados: `OANDA:XAUUSD` (`XAU_USD`), `OANDA:XAGUSD` (`XAG_USD`) y `OANDA:XAUEUR` (`XAU_EUR`). El histórico usa velas Mid de OANDA; el flujo de precios en vivo usa Bid/Ask y calcula el punto medio. El campo `volume` de OANDA representa la cantidad de cotizaciones recibidas durante la vela, no volumen negociado centralizado.
-
-OANDA no ofrece todas las granularidades de Vela. Esta versión limita los intervalos a los admitidos por el proveedor: 1m, 5m, 15m, 30m, 1h, 2h, 4h, 6h, 8h, 12h, 1D, 1W y 1M.
+XAUUSD agrega las cotizaciones recibidas para construir velas de 5s y 15s. La prueba actual consulta precios aproximadamente una vez por segundo, así que esas velas se forman con muestras periódicas y no con cada tick del mercado. No hay historial previo de 5s/15s: empieza a acumularse al abrir el gráfico. Para 1m, 5m, 15m, 30m, 1h, 4h y 1D se solicita el OHLC histórico disponible en BiQuote.
 
 ## Qué incluye
 
