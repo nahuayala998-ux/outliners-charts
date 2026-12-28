@@ -1,5 +1,11 @@
 import type { Plugin, ViteDevServer } from 'vite';
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+// Load local .env without exposing credentials to Vite's client-side env bundle.
+const envPath=resolve(process.cwd(),'.env');
+if(existsSync(envPath)) for(const line of readFileSync(envPath,'utf8').split(/\\r?\\n/)) { const m=/^\\s*([A-Z0-9_]+)\\s*=\\s*(.*?)\\s*$/.exec(line); if(m && !process.env[m[1]!]) process.env[m[1]!]=m[2]!.replace(/^['\"]|['\"]$/g,''); }
 
 const ALLOWED = new Set(['XAU_USD','XAG_USD','XAU_EUR']);
 const API = { practice:'https://api-fxpractice.oanda.com', live:'https://api-fxtrade.oanda.com' } as const;
