@@ -4,16 +4,9 @@
 import type { Vela } from '@luxalgo/vela';
 import { registerWidgetAction, registerWidgetAttachment, type WidgetContext } from '@luxalgo/vela/plugin';
 import { normalizeSymbol, publishFromChart } from '../market/feed';
-import { isMacroProvider } from '../market/macro';
+import { oandaMode } from '../market/oanda-mode';
 
-const PROVIDER: Record<string, string> = {
-    binance: 'Binance',
-    coinbase: 'Coinbase',
-    hyperliquid: 'Hyperliquid',
-    economics: 'Datos macro',
-    fx: 'Divisas',
-    fx_idc: 'Divisas',
-};
+const PROVIDER: Record<string,string> = { oanda: 'OANDA' };
 const STALE_MS = 90_000;
 
 type Level = 'live' | 'delayed' | 'offline' | 'connecting';
@@ -112,7 +105,7 @@ export function registerStatus(): void {
                     text = 'En vivo';
                 }
                 const ago = lastBar ? `${Math.round((Date.now() - lastBar) / 1000)} s` : '—';
-                render(el, level, `${provider} · ${text}`, `Proveedor: ${provider}\nSímbolo: ${m.symbol ?? '—'}\nÚltima actualización: hace ${ago}\nDatos en tiempo real vía API pública (sin claves).`);
+                render(el, level, `${provider} · ${text}`, `Proveedor: ${provider}\nSímbolo: ${m.symbol ?? '—'}\nÚltima actualización: hace ${ago}\nDatos de OANDA · entorno ${oandaMode()} · API autenticada.`);
             };
             const timer = window.setInterval(tick, 1000);
             window.addEventListener('online', tick);
