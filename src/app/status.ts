@@ -4,9 +4,8 @@
 import type { Vela } from '@luxalgo/vela';
 import { registerWidgetAction, registerWidgetAttachment, type WidgetContext } from '@luxalgo/vela/plugin';
 import { normalizeSymbol, publishFromChart } from '../market/feed';
-import { oandaMode } from '../market/oanda-mode';
 
-const PROVIDER: Record<string,string> = { oanda: 'OANDA' };
+const PROVIDER: Record<string,string> = { biquote: 'BiQuote' };
 const STALE_MS = 90_000;
 
 type Level = 'live' | 'delayed' | 'offline' | 'connecting';
